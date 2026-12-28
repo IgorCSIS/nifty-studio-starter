@@ -1,0 +1,38 @@
+---
+import { brand } from "../data/brand";
+import { withBase } from "../lib/paths";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line bg-surface py-14">
+  <div class="wrap grid gap-10 md:grid-cols-3">
+    <div>
+      <p class="font-display text-2xl">{brand.business.name}</p>
+      <p class="mt-3 max-w-sm text-mute">{brand.footer.blurb}</p>
+    </div>
+    <div>
+      <p class="eyebrow">Visit</p>
+      <p class="mt-3">{brand.business.city}, {brand.business.region}</p>
+      <p class="text-mute">{brand.business.serviceAreas.join(", ")}</p>
+      <p class="mt-3">
+        <a href={brand.business.phoneHref}>{brand.business.phone}</a>
+      </p>
+      <p>
+        <a href={`mailto:${brand.business.email}`}>{brand.business.email}</a>
+      </p>
+    </div>
+    <div>
+      <p class="eyebrow">Pages</p>
+      <ul class="mt-3 space-y-2">
+        <li><a href={withBase("/")}>Home</a></li>
+        <li><a href={withBase("/services/")}>Services</a></li>
+        <li><a href={withBase("/about/")}>About</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap mt-10 text-sm text-mute">
+    <p>&copy; {year} {brand.business.legalName}. {brand.business.hours}.</p>
+    {brand.demo.enabled && <p class="mt-2">{brand.demo.banner}</p>}
+  </div>
+</footer>

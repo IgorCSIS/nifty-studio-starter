@@ -1,0 +1,104 @@
+---
+import { brand } from "../data/brand";
+
+const scenes: Record<string, { before: string; after: string }> = {
+  "kitchen-compare": {
+    before: "kitchen-before",
+    after: "kitchen-after",
+  },
+  "bath-compare": {
+    before: "bath-before",
+    after: "bath-after",
+  },
+};
+---
+
+<section id="work" class="wrap py-20">
+  <p class="eyebrow">{brand.comparisons.eyebrow}</p>
+  <h2 class="mt-4 max-w-3xl font-display text-4xl md:text-5xl">{brand.comparisons.title}</h2>
+  <p class="mt-4 max-w-2xl text-mute">{brand.comparisons.intro}</p>
+
+  <div class="mt-12 grid gap-10">
+    {
+      brand.comparisons.items.map((item) => (
+        <article class="card overflow-hidden" data-reveal>
+          <div class="compare relative aspect-[4/5] select-none md:aspect-[16/9]" data-compare>
+            <div class="compare-after absolute inset-0 overflow-hidden bg-ink text-background">
+              <svg class="absolute inset-0 h-full w-full" viewBox="0 0 800 450" aria-hidden="true">
+                {scenes[item.id]?.after === "kitchen-after" ? (
+                  <>
+                    <rect width="800" height="450" fill="#0F1C2E"></rect>
+                    <rect x="0" y="300" width="800" height="150" fill="#1B2C44"></rect>
+                    <rect x="70" y="70" width="220" height="150" fill="#C2410C" opacity="0.9"></rect>
+                    <rect x="320" y="210" width="280" height="90" rx="8" fill="#F3EDE3"></rect>
+                    <rect x="80" y="250" width="180" height="50" fill="#F3EDE3"></rect>
+                    <circle cx="620" cy="120" r="46" fill="#C2410C"></circle>
+                  </>
+                ) : (
+                  <>
+                    <rect width="800" height="450" fill="#0F1C2E"></rect>
+                    <rect x="0" y="320" width="800" height="130" fill="#1B2C44"></rect>
+                    <rect x="120" y="80" width="220" height="240" rx="12" fill="#F3EDE3"></rect>
+                    <rect x="400" y="140" width="250" height="180" rx="90" fill="#C2410C"></rect>
+                    <rect x="150" y="250" width="160" height="18" fill="#C2410C"></rect>
+                  </>
+                )}
+              </svg>
+              <div class="compare-copy absolute bottom-0 right-0 w-[46%] p-4 text-right md:p-8">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-accent md:text-sm">{item.afterLabel}</p>
+                <h3 class="mt-2 font-display text-2xl md:mt-3 md:text-4xl">{item.afterTitle}</h3>
+                <p class="mt-2 hidden text-background/80 md:mt-3 md:block">{item.afterBody}</p>
+              </div>
+            </div>
+            <div class="compare-before absolute inset-0 overflow-hidden bg-surface text-ink" data-compare-before>
+              <svg class="absolute inset-0 h-full w-full" viewBox="0 0 800 450" aria-hidden="true">
+                {scenes[item.id]?.before === "kitchen-before" ? (
+                  <>
+                    <rect width="800" height="450" fill="#E7DFD2"></rect>
+                    <rect x="0" y="300" width="800" height="150" fill="#D9D0C2"></rect>
+                    <rect x="300" y="40" width="40" height="260" fill="#8A8175"></rect>
+                    <rect x="80" y="90" width="140" height="90" fill="#B7A898"></rect>
+                    <rect x="420" y="230" width="220" height="70" fill="#8A8175"></rect>
+                  </>
+                ) : (
+                  <>
+                    <rect width="800" height="450" fill="#E7DFD2"></rect>
+                    <rect x="0" y="320" width="800" height="130" fill="#D9D0C2"></rect>
+                    <rect x="90" y="180" width="280" height="120" rx="20" fill="#8A8175"></rect>
+                    <rect x="460" y="90" width="180" height="140" fill="#B7A898"></rect>
+                  </>
+                )}
+              </svg>
+              <div class="compare-copy absolute bottom-0 left-0 w-[46%] p-4 md:p-8">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-accent md:text-sm">{item.beforeLabel}</p>
+                <h3 class="mt-2 font-display text-2xl md:mt-3 md:text-4xl">{item.beforeTitle}</h3>
+                <p class="mt-2 hidden text-mute md:mt-3 md:block">{item.beforeBody}</p>
+              </div>
+            </div>
+            <div class="compare-handle absolute inset-y-0 z-10 w-1 bg-accent" data-compare-handle>
+              <span class="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-sm font-bold text-white">
+                ||
+              </span>
+            </div>
+            <label class="sr-only" for={`compare-${item.id}`}>
+              Drag to compare before and after for {item.title}
+            </label>
+            <input
+              id={`compare-${item.id}`}
+              class="compare-range absolute inset-0 z-20 cursor-ew-resize opacity-0"
+              type="range"
+              min="0"
+              max="100"
+              value="52"
+              data-compare-range
+            />
+          </div>
+          <div class="p-6">
+            <h3 class="font-display text-2xl">{item.title}</h3>
+            <p class="mt-2 text-mute">{item.caption}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

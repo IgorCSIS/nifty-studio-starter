@@ -1,0 +1,71 @@
+---
+import { brand } from "../data/brand";
+
+interface Props {
+  showPackages?: boolean;
+  showIntro?: boolean;
+}
+
+const { showPackages = true, showIntro = true } = Astro.props;
+---
+
+<section id="services" class="wrap py-20">
+  {
+    showIntro && (
+      <>
+        <p class="eyebrow">{brand.services.eyebrow}</p>
+        <h2 class="mt-4 max-w-3xl font-display text-4xl md:text-5xl">{brand.services.title}</h2>
+        <p class="mt-4 max-w-2xl text-mute">{brand.services.intro}</p>
+      </>
+    )
+  }
+
+  <div class="mt-12 grid gap-5 md:grid-cols-2" data-stagger>
+    {
+      brand.services.items.map((service) => (
+        <article class="card p-7" data-reveal>
+          <h3 class="font-display text-3xl">{service.name}</h3>
+          <p class="mt-3 text-mute">{service.summary}</p>
+          <ul class="mt-5 space-y-2 text-sm">
+            {service.bullets.map((bullet) => (
+              <li>{bullet}</li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+{
+  showPackages && (
+    <section id="packages" class="bg-ink py-20 text-background">
+      <div class="wrap">
+        <p class="eyebrow text-background/70">{brand.packages.eyebrow}</p>
+        <h2 class="mt-4 max-w-3xl font-display text-4xl md:text-5xl">{brand.packages.title}</h2>
+        <p class="mt-4 max-w-2xl text-background/75">{brand.packages.intro}</p>
+        <div class="mt-12 grid gap-5 lg:grid-cols-3" data-stagger>
+          {brand.packages.items.map((pack) => (
+            <article
+              class:list={[
+                "rounded-[1.25rem] p-7",
+                pack.featured ? "bg-accent text-white" : "bg-white/5",
+              ]}
+              data-reveal
+            >
+              <p class="text-sm font-bold uppercase tracking-[0.14em]">{pack.timeline}</p>
+              <h3 class="mt-3 font-display text-3xl">{pack.name}</h3>
+              <p class="mt-3 text-2xl font-semibold">{pack.priceLabel}</p>
+              <p class="mt-3 opacity-80">{pack.summary}</p>
+              <ul class="mt-5 space-y-2 text-sm">
+                {pack.includes.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
