@@ -1,0 +1,21 @@
+---
+import { brand } from "../data/brand";
+---
+
+<section class="wrap py-20">
+  <p class="eyebrow">{brand.testimonials.eyebrow}</p>
+  <h2 class="mt-4 max-w-3xl font-display text-4xl md:text-5xl">{brand.testimonials.title}</h2>
+  <p class="mt-4 max-w-2xl text-mute">{brand.testimonials.disclaimer}</p>
+  <div class="mt-10 grid gap-5 md:grid-cols-3">
+    {
+      brand.testimonials.items.map((item) => (
+        <blockquote class="card p-6" data-reveal>
+          <p>{item.quote}</p>
+          <footer class="mt-5 text-sm text-mute">
+            {item.name}, {item.city}. {item.project}.
+          </footer>
+        </blockquote>
+      ))
+    }
+  </div>
+</section>

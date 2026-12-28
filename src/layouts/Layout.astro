@@ -1,0 +1,107 @@
+---
+import "../styles/global.css";
+import "lenis/dist/lenis.css";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import JsonLd from "../components/JsonLd.astro";
+import { brand } from "../data/brand";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = brand.seo.title,
+  description = brand.seo.description,
+  noindex = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(withBase("og-image.svg"), Astro.site).href;
+const tokenStyle = [
+  `--color-background:${brand.palette.background}`,
+  `--color-surface:${brand.palette.surface}`,
+  `--color-ink:${brand.palette.ink}`,
+  `--color-accent:${brand.palette.accent}`,
+  `--color-mute:${brand.palette.mute}`,
+  `--font-display:"${brand.typography.display}", Georgia, serif`,
+  `--font-body:"${brand.typography.body}", system-ui, sans-serif`,
+].join(";");
+---
+
+<!doctype html>
+<html lang="en" style={tokenStyle}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={brand.palette.background} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={brand.seo.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <JsonLd />
+
+    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={brand.typography.googleFontsHref} />
+
+    <noscript>
+      <style>
+        .hero-copy,
+        .hero-copy .line,
+        [data-reveal],
+        .monogram-stroke {
+          opacity: 1 !important;
+          transform: none !important;
+          stroke-dashoffset: 0 !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-background" href="#main">
+      Skip to content
+    </a>
+
+    {
+      brand.demo.enabled && (
+        <div class="bg-ink px-4 py-2 text-center text-sm text-background">
+          {brand.demo.banner}
+        </div>
+      )
+    }
+
+    <Nav />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      import { initMotion } from "../scripts/motion";
+      import { initBeforeAfter } from "../scripts/before-after";
+      import { initEstimator } from "../scripts/estimator";
+      import { initContactForm } from "../scripts/form";
+
+      initMotion();
+      initBeforeAfter();
+      initEstimator();
+      initContactForm();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+---
+import { brand } from "../data/brand";
+
+const formReady = brand.forms.web3formsAccessKey !== "YOUR_WEB3FORMS_ACCESS_KEY";
+---
+
+<section id="estimate" class="wrap py-20">
+  <p class="eyebrow">{brand.estimator.eyebrow}</p>
+  <h2 class="mt-4 max-w-3xl font-display text-4xl md:text-5xl">{brand.estimator.title}</h2>
+  <p class="mt-4 max-w-2xl text-mute">{brand.estimator.intro}</p>
+
+  <div class="mt-10 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+    <form class="card grid gap-5 p-6" data-estimator>
+      <label class="grid gap-2 text-sm font-semibold">
+        Service
+        <select class="field" name="service" data-estimate-service>
+          {brand.services.items.map((service) => <option value={service.id}>{service.name}</option>)}
+        </select>
+      </label>
+      <fieldset class="grid gap-2">
+        <legend class="text-sm font-semibold">Size</legend>
+        <div class="flex flex-wrap gap-2">
+          {
+            brand.estimator.sizes.map((size, index) => (
+              <label class="btn btn-secondary cursor-pointer text-sm">
+                <input class="sr-only" type="radio" name="size" value={size.id} checked={index === 1} />
+                {size.label}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset class="grid gap-2">
+        <legend class="text-sm font-semibold">Finish</legend>
+        <div class="flex flex-wrap gap-2">
+          {
+            brand.estimator.finishes.map((finish, index) => (
+              <label class="btn btn-secondary cursor-pointer text-sm">
+                <input class="sr-only" type="radio" name="finish" value={finish.id} checked={index === 1} />
+                {finish.label}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <label class="grid gap-2 text-sm font-semibold">
+        Timeline
+        <select class="field" name="timeline" data-estimate-timeline>
+          {brand.estimator.timelines.map((item) => <option value={item.id}>{item.label}</option>)}
+        </select>
+      </label>
+      <label class="grid gap-2 text-sm font-semibold">
+        City
+        <select class="field" name="city" data-estimate-city>
+          {brand.business.serviceAreas.map((city) => <option value={city}>{city}</option>)}
+        </select>
+      </label>
+      <div class="rounded-2xl bg-background p-5">
+        <p class="text-sm font-semibold text-mute">Planning range</p>
+        <p class="mt-2 font-display text-4xl" data-estimate-range>$45,000 to $110,000</p>
+        <p class="mt-2 text-sm text-mute">{brand.estimator.footnote}</p>
+      </div>
+      <button class="btn btn-primary" type="button" data-estimate-apply>Use this brief in the form</button>
+    </form>
+
+    <form
+      id="contact"
+      class="card grid gap-4 p-6"
+      action={brand.forms.endpoint}
+      method="POST"
+      data-contact-form
+    >
+      <p class="eyebrow">{brand.contact.eyebrow}</p>
+      <h3 class="font-display text-3xl">{brand.contact.title}</h3>
+      <p class="text-mute">{brand.contact.intro}</p>
+
+      {
+        !formReady && (
+          <p class="rounded-xl bg-background p-4 text-sm">
+            Add a Web3Forms access key in src/data/brand.ts before launch. Until then the form stays visible and will not send.
+          </p>
+        )
+      }
+
+      <input type="hidden" name="access_key" value={brand.forms.web3formsAccessKey} />
+      <input type="hidden" name="subject" value={`${brand.business.name} project brief`} />
+      <input type="hidden" name="from_name" value={brand.business.name} />
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+      <label class="grid gap-2 text-sm font-semibold">
+        Name
+        <input class="field" type="text" name="name" required autocomplete="name" />
+      </label>
+      <label class="grid gap-2 text-sm font-semibold">
+        Email
+        <input class="field" type="email" name="email" required autocomplete="email" />
+      </label>
+      <label class="grid gap-2 text-sm font-semibold">
+        Phone
+        <input class="field" type="tel" name="phone" autocomplete="tel" />
+      </label>
+      <label class="grid gap-2 text-sm font-semibold">
+        Project brief
+        <textarea class="field min-h-40" name="message" required data-brief></textarea>
+      </label>
+      <p class="text-sm text-mute">{brand.contact.privacy}</p>
+      <p class="text-sm" data-form-status hidden></p>
+      <button class="btn btn-primary" type="submit">{brand.contact.submitLabel}</button>
+    </form>
+  </div>
+</section>

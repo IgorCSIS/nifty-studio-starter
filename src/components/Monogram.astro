@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+---
+
+<svg
+  class:list={["monogram text-accent", className]}
+  viewBox="0 0 120 120"
+  width="120"
+  height="120"
+  aria-hidden="true"
+>
+  <circle class="monogram-stroke" cx="60" cy="60" r="52"></circle>
+  <path class="monogram-stroke" d="M38 86 V34 H62 C78 34 86 44 86 56 C86 68 78 76 62 76 H38"></path>
+  <path class="monogram-stroke" d="M62 76 L86 86"></path>
+</svg>
