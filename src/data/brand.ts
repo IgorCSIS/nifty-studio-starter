@@ -1,517 +1,544 @@
 /**
- * Single source of truth for a Nifty Studio client site.
+ * Everything that belongs to the client, in one file: the words, the prices,
+ * the two colors, the fonts and the pictures.
  *
- * Swap this file, replace public/logo.svg, and the rest of the starter
- * restyles and rewrites itself. Components read from here. JSON-LD reads
- * from here. The quote estimator reads from here.
+ * To start a client site: edit this file, replace art/mark.svg, and run
+ * `npm run dev`. Then `npm run check` lists anything that still belongs to
+ * the sample brand. src/data/types.ts explains each field.
  *
- * The default brand is Ridgeview Remodeling, a fictional East County
- * showcase. Replace every field before a real client launch. Sample
- * testimonials stay labeled as samples until real reviews exist.
+ * Ridgeview Remodeling is fictional. Its prices are typical East County San
+ * Diego ranges, so a real client needs their own numbers.
  */
-
-export type Palette = {
-  background: string;
-  surface: string;
-  ink: string;
-  accent: string;
-  mute: string;
-};
-
-export type Typography = {
-  display: string;
-  body: string;
-  googleFontsHref: string;
-};
-
-export type NavItem = {
-  label: string;
-  href: string;
-};
-
-export type ServiceItem = {
-  id: string;
-  name: string;
-  summary: string;
-  detail: string;
-  bullets: string[];
-  estimateMin: number;
-  estimateMax: number;
-};
-
-export type PackageItem = {
-  id: string;
-  name: string;
-  priceLabel: string;
-  timeline: string;
-  summary: string;
-  includes: string[];
-  featured?: boolean;
-};
-
-export type ComparisonItem = {
-  id: string;
-  title: string;
-  caption: string;
-  beforeLabel: string;
-  afterLabel: string;
-  beforeTitle: string;
-  beforeBody: string;
-  afterTitle: string;
-  afterBody: string;
-};
-
-export type Testimonial = {
-  name: string;
-  city: string;
-  project: string;
-  quote: string;
-};
-
-export type FaqItem = {
-  question: string;
-  answer: string;
-};
-
-export type EstimatorOption = {
-  id: string;
-  label: string;
-  multiplier: number;
-};
-
-export type Brand = {
-  business: {
-    name: string;
-    shortName: string;
-    legalName: string;
-    tagline: string;
-    description: string;
-    phone: string;
-    phoneHref: string;
-    email: string;
-    city: string;
-    region: string;
-    regionCode: string;
-    postalCode: string;
-    country: string;
-    streetAddress: string;
-    serviceAreas: string[];
-    hours: string;
-    priceRange: string;
-    schemaType: "LocalBusiness" | "HomeAndConstructionBusiness" | "GeneralContractor";
-    foundingNote: string;
-  };
-  seo: {
-    title: string;
-    description: string;
-    locale: string;
-  };
-  forms: {
-    web3formsAccessKey: string;
-    endpoint: string;
-    successPath: string;
-  };
-  palette: Palette;
-  typography: Typography;
-  nav: NavItem[];
-  hero: {
-    eyebrow: string;
-    headline: string;
-    sub: string;
-    primaryCta: { label: string; href: string };
-    secondaryCta: { label: string; href: string };
-    trust: string[];
-  };
-  about: {
-    eyebrow: string;
-    title: string;
-    lead: string;
-    body: string[];
-    facts: { label: string; value: string }[];
-  };
-  services: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    items: ServiceItem[];
-  };
-  packages: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    items: PackageItem[];
-  };
-  comparisons: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    items: ComparisonItem[];
-  };
-  testimonials: {
-    eyebrow: string;
-    title: string;
-    disclaimer: string;
-    items: Testimonial[];
-  };
-  faq: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    items: FaqItem[];
-  };
-  estimator: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    sizes: EstimatorOption[];
-    finishes: EstimatorOption[];
-    timelines: { id: string; label: string }[];
-    footnote: string;
-  };
-  contact: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    submitLabel: string;
-    privacy: string;
-  };
-  demo: {
-    enabled: boolean;
-    banner: string;
-    jsonLdNote: string;
-  };
-  footer: {
-    blurb: string;
-  };
-};
+import type { Brand } from "./types";
 
 export const brand: Brand = {
+  // Who they are. The phone, email and cities here feed every page, the form,
+  // and what search engines read.
   business: {
     name: "Ridgeview Remodeling",
+    lockup: ["Ridgeview", "Remodeling"],
     shortName: "Ridgeview",
-    legalName: "Ridgeview Remodeling LLC",
-    tagline: "Kitchens, baths, and ADUs finished on a written schedule.",
-    description:
-      "Kitchen, bathroom, ADU, and whole-home remodels in El Cajon, La Mesa, Santee, Alpine, and Rancho San Diego. Written scope, fixed price, and weekly updates.",
+    description: "Kitchen, bathroom, ADU, and whole-home remodels in El Cajon, La Mesa, Santee, Alpine, and Rancho San Diego. Fixed-price quotes and weekly updates.",
     phone: "(619) 555-0180",
-    phoneHref: "tel:+16195550180",
     email: "hello@ridgeviewremodeling.example",
-    city: "El Cajon",
-    region: "California",
-    regionCode: "CA",
-    postalCode: "92020",
-    country: "US",
-    streetAddress: "Serving East County San Diego",
-    serviceAreas: ["El Cajon", "La Mesa", "Santee", "Alpine", "Rancho San Diego"],
-    hours: "Monday to Friday, 7:30am to 5:00pm",
-    priceRange: "$$$",
-    schemaType: "HomeAndConstructionBusiness",
-    foundingNote: "East County crew. One lead on every job.",
+    hours: "Monday to Friday, 7:30 to 4:00",
+    hoursCode: "Mo-Fr 07:30-16:00",
+    region: "East County",
+    address: { city: "El Cajon", state: "CA", stateName: "California" },
+    cities: ["El Cajon", "La Mesa", "Santee", "Alpine", "Rancho San Diego"],
+    serviceAreaNote: "Our crews live here, so we know the local inspectors, the permit desks, and the older housing stock.",
+    schemaType: "GeneralContractor",
+    // The license line for the footer, such as "CSLB #123456". Never invent one.
+    license: null,
   },
-  seo: {
-    title: "Kitchen and Bath Remodel in El Cajon | Ridgeview Remodeling",
-    description:
-      "Kitchen, bathroom, ADU, and whole-home remodels in El Cajon and East County San Diego. Fixed-price quotes, a written schedule, and a crew that finishes.",
-    locale: "en_US",
+
+  // Set this whole block to null for a real client.
+  demo: {
+    short: "Demo site",
+    body: "Ridgeview Remodeling is a fictional company, used to show the Nifty Studio starter kit.",
+    footer: "Ridgeview Remodeling is a fictional brand. This site is a sample built by Igor Lima of Nifty Studio.",
+    search: "Fictional business. This is a demonstration site built by Igor Lima of Nifty Studio, not a real contractor. Ridgeview Remodeling does not exist, holds no license, and has never built anything.",
+    link: { label: "See who built it", href: "https://niftystudio.pages.dev/" },
   },
-  forms: {
-    web3formsAccessKey: "YOUR_WEB3FORMS_ACCESS_KEY",
-    endpoint: "https://api.web3forms.com/submit",
-    successPath: "/thanks/",
-  },
-  palette: {
-    background: "#FAF7F2",
-    surface: "#F3EDE3",
-    ink: "#0F1C2E",
-    accent: "#C2410C",
-    mute: "#5C564C",
-  },
-  typography: {
+
+  // The client's two colors. The page, the badge, the buttons and the drag knob
+  // and the sample rooms are all recolored from these. Deep colors work best.
+  // Light ones are taken down so that text stays readable.
+  colors: { primary: "#0B1F33", accent: "#C2410C" },
+
+  // Headings and body text. `stylesheet` must load both families.
+  fonts: {
     display: "Fraunces",
-    body: "Manrope",
-    googleFontsHref:
-      "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap",
+    body: "Libre Franklin",
+    displaySettings: "\"opsz\" 144, \"SOFT\" 50, \"WONK\" 0",
+    stylesheet: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..700,0..100,0&family=Libre+Franklin:wght@400;500;600&display=swap",
   },
+
+  seo: {
+    title: "Kitchen & Bath Remodel in El Cajon | Ridgeview Remodeling",
+    description: "Kitchen, bathroom, ADU, and whole-home remodels in El Cajon, La Mesa, Santee, Alpine, and Rancho San Diego. Fixed-price quotes and weekly updates.",
+  },
+
+  // Get a key at web3forms.com with the inbox that should receive the leads.
+  // PUBLIC_WEB3FORMS_ACCESS_KEY in the environment wins over this one.
+  form: { accessKey: "YOUR_WEB3FORMS_ACCESS_KEY" },
+
+  // Links that start with # go to a section of the home page.
   nav: [
-    { label: "Services", href: "/services/" },
-    { label: "Work", href: "/#work" },
-    { label: "About", href: "/about/" },
-    { label: "Estimate", href: "/#estimate" },
-    { label: "FAQ", href: "/#faq" },
+    { label: "Services", href: "#services" },
+    { label: "Reviews", href: "#reviews" },
+    { label: "Process", href: "#process" },
+    { label: "Estimate", href: "#estimate" },
+    { label: "FAQ", href: "#faq" },
   ],
+
+  cta: { label: "Get my free quote", button: "tape" },
+
   hero: {
-    eyebrow: "East County San Diego",
-    headline: "Remodels that finish on schedule",
-    sub: "Ridgeview Remodeling builds kitchens, bathrooms, ADUs, and whole-home projects across East County. You get a written scope, a fixed price, and a start date the crew keeps.",
-    primaryCta: { label: "Get a written quote", href: "/#estimate" },
-    secondaryCta: { label: "See the work", href: "/#work" },
-    trust: ["Written scope", "Fixed price", "Weekly updates", "East County crew"],
-  },
-  about: {
-    eyebrow: "The crew",
-    title: "One lead, one schedule, one phone that gets answered.",
-    lead: "Ridgeview is a fictional East County remodeler used as the default brand in this starter kit. The structure is what a real local business site needs on day one.",
-    body: [
-      "Most local sites hide the price, bury the phone number, and leave the homeowner guessing. This starter puts the offer, the service area, the process, and a working quote path on the first visit.",
-      "A real client launch swaps the name, the mark, the extracted palette, the cities, and the proof. The routes, schema, motion, and form stay in place.",
-      "Until real reviews exist, testimonials stay labeled as samples. Fabricated review markup is left out of JSON-LD on purpose.",
+    place: "East County San Diego",
+    headline: "Remodels that finish on schedule and on budget",
+    sub: "Kitchens, bathrooms, ADUs, and whole homes. You get a written scope, a fixed price, a start date we keep, and one crew until it is done.",
+    secondary: { label: "See our projects", href: "#projects", button: "print" },
+    alt: "A model home with an upper studio, a terracotta wall, olive trees, and a pool, shown from dawn to dusk.",
+    resting: 2,
+    dialLabel: "Time of day",
+    // One picture is fine. Two or more of the same view turn on the dial.
+    stops: [
+      {
+        name: "Dawn",
+        wide: "pictures/hero/house-dawn.webp",
+        tall: "pictures/hero/house-dawn-phone.webp",
+        sky: "#d9cfce",
+      },
+      {
+        name: "Noon",
+        wide: "pictures/hero/house-noon.webp",
+        tall: "pictures/hero/house-noon-phone.webp",
+        sky: "#e4e1dd",
+      },
+      {
+        name: "Golden hour",
+        wide: "pictures/hero/house-golden.webp",
+        tall: "pictures/hero/house-golden-phone.webp",
+        sky: "#d1bba8",
+      },
+      {
+        name: "Dusk",
+        wide: "pictures/hero/house-dusk.webp",
+        tall: "pictures/hero/house-dusk-phone.webp",
+        sky: "#0a2037",
+        night: true,
+      },
     ],
-    facts: [
-      { label: "Based in", value: "El Cajon, California" },
-      { label: "Service area", value: "East County San Diego" },
-      { label: "Hours", value: "Monday to Friday, 7:30am to 5:00pm" },
-      { label: "Reply time", value: "Within one business day" },
-    ],
   },
+
+  trust: ["Based in East County", "Licensed & insured (demo)", "Our own crews", "Fixed-price quotes"],
+
+  // Each service carries its own picture, prices and estimator ranges.
+  // Add, remove or reorder them and the page, the form and the estimator follow.
   services: {
-    eyebrow: "What we build",
-    title: "Four jobs, done properly.",
-    intro:
-      "The crew that starts the project is the crew that finishes it. Each service has a clear range so a homeowner can tell early whether a conversation is worth having.",
+    title: "Four things, done properly",
+    intro: "The crew that starts your project is the crew that finishes it. Drag each picture to see the room before and after. These are demonstration models, not client photos.",
     items: [
       {
         id: "kitchen",
         name: "Kitchen remodels",
-        summary: "Cabinets, counters, lighting, and the systems behind the walls.",
-        detail:
-          "We take kitchens down and put them back on one schedule. Cabinet layout, counters, plumbing, electrical, and finish work stay with one crew.",
-        bullets: [
-          "Cabinet and countertop installation",
+        body: "We take kitchens down to the studs and put them back better. Cabinets, counters, plumbing, electrical, and finish work, handled by one crew on one schedule.",
+        prices: [{ range: "$45,000 to $110,000" }],
+        shown: "Open-wall kitchen, El Cajon. Load-bearing wall out, island in, all new electrical. Nine weeks.",
+        includes: [
+          "Cabinet layout, counters and finish work",
           "Wall removal and new lighting",
-          "Plumbing, gas, and electrical updates",
+          "Plumbing, gas and electrical updates",
         ],
-        estimateMin: 45000,
-        estimateMax: 110000,
+        button: { kind: "drawer", label: "Price a kitchen" },
+        picture: {
+          style: "scene",
+          folder: "made/rooms/kitchen",
+          beforeAlt: "Before: a closed-in kitchen with oak cabinets, a checkered floor, and a wall between the kitchen and the table.",
+          afterAlt: "After: the wall is gone, with navy cabinets, a stone island with three stools, open shelves, and an oak floor.",
+        },
+        estimate: {
+          key: "Kitchen",
+          project: "Kitchen remodel",
+          picture: "made/rooms/kitchen-after-800.webp",
+          sizes: [
+            {
+              label: "Compact, under 120 sq ft",
+              ranges: [
+                { min: 45_000, max: 60_000, timeline: "6 to 8 weeks" },
+                { min: 60_000, max: 85_000, timeline: "7 to 9 weeks" },
+                { min: 85_000, max: 110_000, timeline: "8 to 10 weeks" },
+              ],
+            },
+            {
+              label: "Standard, 120 to 200 sq ft",
+              ranges: [
+                { min: 55_000, max: 75_000, timeline: "7 to 9 weeks" },
+                { min: 75_000, max: 100_000, timeline: "8 to 10 weeks" },
+                { min: 95_000, max: 130_000, timeline: "9 to 12 weeks" },
+              ],
+            },
+            {
+              label: "Large, over 200 sq ft",
+              ranges: [
+                { min: 70_000, max: 95_000, timeline: "8 to 10 weeks" },
+                { min: 95_000, max: 125_000, timeline: "9 to 12 weeks" },
+                { min: 120_000, max: 160_000, timeline: "10 to 14 weeks" },
+              ],
+            },
+          ],
+        },
       },
       {
         id: "bathroom",
         name: "Bathroom remodels",
-        summary: "Waterproofing, tile, glass, and a room that is ready in weeks.",
-        detail:
-          "Full bathroom rebuilds, from the pan and waterproofing through tile, vanity, and glass. Most baths finish in three to five weeks.",
-        bullets: [
-          "Shower pans and waterproofing",
-          "Tile, vanities, and glass",
-          "Layout changes and new venting",
-        ],
-        estimateMin: 25000,
-        estimateMax: 60000,
+        body: "Full rebuilds, from waterproofing and tile to vanities and glass. Most of our bathrooms are done in three to five weeks, not three to five months.",
+        prices: [{ range: "$25,000 to $60,000" }],
+        shown: "Hall bath rebuild, La Mesa. Taken to the studs, new waterproofing, curbless shower, new venting. Four weeks.",
+        includes: ["Shower pan and waterproofing", "Tile, vanity and glass", "Layout changes and new venting"],
+        button: { kind: "tile", label: "Price a bathroom" },
+        picture: {
+          style: "scene",
+          folder: "made/rooms/bath",
+          beforeAlt: "Before: a bathroom with pink tile, a tub behind a curtain, and a small oak vanity.",
+          afterAlt: "After: a walk-in shower in terracotta tile behind clear glass, and a floating double vanity with round mirrors.",
+        },
+        estimate: {
+          key: "Bathroom",
+          project: "Bathroom remodel",
+          picture: "made/rooms/bath-after-800.webp",
+          sizes: [
+            {
+              label: "Powder room",
+              ranges: [
+                { min: 18_000, max: 28_000, timeline: "2 to 3 weeks" },
+                { min: 25_000, max: 38_000, timeline: "3 to 4 weeks" },
+                { min: 35_000, max: 50_000, timeline: "3 to 5 weeks" },
+              ],
+            },
+            {
+              label: "Hall bath",
+              ranges: [
+                { min: 25_000, max: 40_000, timeline: "3 to 4 weeks" },
+                { min: 35_000, max: 50_000, timeline: "3 to 5 weeks" },
+                { min: 45_000, max: 60_000, timeline: "4 to 6 weeks" },
+              ],
+            },
+            {
+              label: "Primary bath",
+              ranges: [
+                { min: 35_000, max: 50_000, timeline: "4 to 5 weeks" },
+                { min: 48_000, max: 65_000, timeline: "4 to 6 weeks" },
+                { min: 60_000, max: 85_000, timeline: "5 to 7 weeks" },
+              ],
+            },
+          ],
+        },
       },
       {
         id: "adu",
         name: "ADUs and garage conversions",
-        summary: "Plans, city submittals, and a finished unit with its own entry.",
-        detail:
-          "Detached ADUs and garage conversions. We handle drawings, submittals, and the build so the owner is not chasing permits alone.",
-        bullets: [
+        body: "Detached, attached, or in the garage you already have. We handle the plans, the city submittals, and the build, so you are not chasing permits on your own.",
+        prices: [{ range: "From $150,000", note: "garage conversion" }, { range: "From $250,000", note: "detached" }],
+        shown: "Garage to ADU, Santee. 480 square feet with a kitchenette, full bath, and its own entry.",
+        includes: [
           "Plans and city submittals",
           "Detached builds and garage conversions",
-          "Utility runs, kitchenette, and full bath",
+          "Utility runs, kitchenette and full bath",
         ],
-        estimateMin: 150000,
-        estimateMax: 320000,
+        button: { kind: "door", label: "Price an ADU" },
+        picture: {
+          style: "scene",
+          folder: "made/rooms/garage",
+          beforeAlt: "Before: a garage with open studs, storage shelves, a workbench, and a bicycle.",
+          afterAlt: "After: a small home with a kitchenette, a sofa, a bed, and glass doors where the garage door was.",
+        },
+        estimate: {
+          key: "ADU",
+          project: "ADU or garage conversion",
+          picture: "made/rooms/garage-after-800.webp",
+          sizes: [
+            {
+              label: "Garage conversion",
+              ranges: [
+                { min: 150_000, max: 190_000, timeline: "5 to 7 months, including permitting" },
+                { min: 180_000, max: 230_000, timeline: "5 to 8 months, including permitting" },
+                { min: 220_000, max: 280_000, timeline: "6 to 8 months, including permitting" },
+              ],
+            },
+            {
+              label: "Detached, 400 to 600 sq ft",
+              ranges: [
+                { min: 250_000, max: 320_000, timeline: "6 to 8 months, including permitting" },
+                { min: 300_000, max: 380_000, timeline: "6 to 9 months, including permitting" },
+                { min: 360_000, max: 450_000, timeline: "7 to 10 months, including permitting" },
+              ],
+            },
+            {
+              label: "Detached, 600 to 900 sq ft",
+              ranges: [
+                { min: 300_000, max: 380_000, timeline: "7 to 9 months, including permitting" },
+                { min: 360_000, max: 450_000, timeline: "7 to 10 months, including permitting" },
+                { min: 430_000, max: 540_000, timeline: "8 to 11 months, including permitting" },
+              ],
+            },
+          ],
+        },
       },
       {
         id: "wholehome",
         name: "Whole-home remodels",
-        summary: "Phased work that keeps the house livable where it can.",
-        detail:
-          "Larger projects with a real plan. We phase the work, name the weeks the house will be hard to live in, and keep one schedule posted.",
-        bullets: [
+        body: "Bigger projects with a real plan. We phase the work so your house stays livable where possible, and we tell you upfront when it will not be.",
+        prices: [{ range: "From $80,000" }],
+        shown: "For example, a 1970s ranch in Rancho San Diego: floors, kitchen, two baths, and full rewiring, phased over five months.",
+        includes: [
           "Floor plan and structural changes",
-          "Rewiring, repiping, and HVAC",
-          "Floors, kitchen, and baths in one pass",
+          "Rewiring, repiping and heating",
+          "Floors, kitchen and baths in one plan",
         ],
-        estimateMin: 120000,
-        estimateMax: 280000,
+        button: { kind: "switch", label: "Price a whole home" },
+        picture: { style: "band", wide: "made/rooms/whole-home.webp", tall: "made/rooms/whole-home-phone.webp" },
+        estimate: {
+          key: "Whole home",
+          project: "Whole-home remodel",
+          picture: "pictures/hero/house-golden-phone.webp",
+          sizes: [
+            {
+              label: "Kitchen and one bath",
+              ranges: [
+                { min: 80_000, max: 120_000, timeline: "3 to 4 months" },
+                { min: 110_000, max: 160_000, timeline: "3 to 5 months" },
+                { min: 150_000, max: 210_000, timeline: "4 to 6 months" },
+              ],
+            },
+            {
+              label: "Most rooms, house stays livable",
+              ranges: [
+                { min: 140_000, max: 200_000, timeline: "4 to 5 months" },
+                { min: 180_000, max: 260_000, timeline: "4 to 6 months" },
+                { min: 240_000, max: 340_000, timeline: "5 to 7 months" },
+              ],
+            },
+            {
+              label: "Full house, down to systems",
+              ranges: [
+                { min: 200_000, max: 280_000, timeline: "5 to 6 months" },
+                { min: 260_000, max: 360_000, timeline: "5 to 7 months" },
+                { min: 340_000, max: 480_000, timeline: "6 to 8 months" },
+              ],
+            },
+          ],
+        },
       },
     ],
   },
-  packages: {
-    eyebrow: "How jobs are scoped",
-    title: "Three ways a project usually starts.",
-    intro:
-      "These are planning bands, not a contract. The written quote is the number that counts. A real client replaces these ranges with their own.",
+
+  // Real reviews only for a real client. Until there are some, set this to null.
+  reviews: {
+    title: "What homeowners say",
+    sample: true,
+    note: "Sample reviews. Ridgeview Remodeling is a demo brand, and the reviews below are written examples for this demo site, not real customer feedback.",
     items: [
       {
-        id: "refresh",
-        name: "Room refresh",
-        priceLabel: "$25,000 to $60,000",
-        timeline: "Three to five weeks",
-        summary: "A single bath or a focused kitchen update with a tight written scope.",
-        includes: [
-          "On-site measure and written range",
-          "Fixed-price quote before demo",
-          "Weekly written update",
-        ],
-      },
-      {
-        id: "signature",
-        name: "Signature remodel",
-        priceLabel: "$45,000 to $110,000",
-        timeline: "Six to ten weeks",
-        summary: "A full kitchen or a primary bath rebuilt around how the house is used.",
-        includes: [
-          "Layout, lighting, and finish plan",
-          "Permit handling",
-          "One lead from demo to punch list",
-        ],
-        featured: true,
-      },
-      {
-        id: "addition",
-        name: "ADU or whole home",
-        priceLabel: "From $150,000",
-        timeline: "Five to eight months",
-        summary: "A conversion, a detached unit, or a phased whole-home remodel.",
-        includes: [
-          "Plans and city submittals",
-          "Milestone payment schedule",
-          "A finish date named in the quote",
-        ],
-      },
-    ],
-  },
-  comparisons: {
-    eyebrow: "Before and after",
-    title: "Drag the handle. See the room change.",
-    intro:
-      "Each pair is a drawn demonstration for this starter kit, not a photograph of a real job. A client launch swaps these for real project photos.",
-    items: [
-      {
-        id: "kitchen-compare",
-        title: "Closed galley to open kitchen",
-        caption: "A wall comes out, the island lands, and the room finally holds a table.",
-        beforeLabel: "Before",
-        afterLabel: "After",
-        beforeTitle: "Closed galley",
-        beforeBody: "Low light, a boxed-in range wall, and no place to sit.",
-        afterTitle: "Open kitchen",
-        afterBody: "Island, daylight, and a clear path from the sink to the table.",
-      },
-      {
-        id: "bath-compare",
-        title: "Hall bath rebuild",
-        caption: "The old tub surround comes out. Waterproofing, glass, and a quieter room go in.",
-        beforeLabel: "Before",
-        afterLabel: "After",
-        beforeTitle: "Worn hall bath",
-        beforeBody: "Stained grout, a leaking pan, and a vanity that no longer closes.",
-        afterTitle: "Rebuilt bath",
-        afterBody: "Curbless shower, new venting, and tile that can actually be cleaned.",
-      },
-    ],
-  },
-  testimonials: {
-    eyebrow: "Homeowners",
-    title: "What a finished job should feel like.",
-    disclaimer:
-      "Sample quotes. Ridgeview Remodeling is a fictional brand in this starter kit. These lines are written examples, not real customer reviews.",
-    items: [
-      {
-        name: "Sample homeowner",
+        name: "Homeowner",
         city: "La Mesa",
         project: "Bathroom remodel",
-        quote:
-          "They gave us a fixed price and a finish date, and they hit both. When they found old pipe behind the shower, they showed me, priced it, and waited.",
+        body: "They gave us a fixed price and a finish date, and they hit both. The crew was the same three guys every day. When they found old galvanized pipe behind the shower, they showed me, priced it, and waited for my okay.",
       },
       {
-        name: "Sample homeowner",
+        name: "Homeowner",
         city: "Santee",
         project: "Kitchen remodel",
-        quote:
-          "The kitchen took eight weeks, which is what the quote said. I got a written update every Friday, so I never had to chase anyone.",
+        body: "Our kitchen took eight weeks, which is exactly what the quote said. We had a temporary sink in the laundry room the whole time. I got a written update every Friday, so I never had to chase anyone for an answer.",
       },
       {
-        name: "Sample homeowner",
+        name: "Homeowner",
         city: "El Cajon",
         project: "Detached ADU",
-        quote:
-          "Permitting took longer than anyone wanted. They told us that upfront and kept us posted. The build itself ran on the schedule they wrote down.",
+        body: "We built a detached ADU for my mother. Permitting took longer than anyone wanted, but they told us that upfront and kept us posted every step. The build itself ran on schedule. She moved in two weeks after final inspection.",
+      },
+      {
+        name: "Homeowner",
+        city: "Alpine",
+        project: "Whole-home remodel",
+        body: "We had been burned by a contractor who vanished with our deposit. Ridgeview showed us the payment schedule tied to milestones before we signed. We never paid ahead of the work. That alone made the whole thing easier to sleep through.",
       },
     ],
   },
+
+  process: {
+    title: "Three steps, and you know where you stand at each one",
+    intro: "The part most people dread is not the construction. It is being left in the dark. Here is exactly what happens and when.",
+    steps: [
+      {
+        icon: "visit",
+        name: "Call and walkthrough",
+        body: "Call us and we set a walkthrough at your house. We measure, look at what is behind the walls, and listen.",
+        deliverable: "A same-week visit and a straight answer on the rough cost range.",
+      },
+      {
+        icon: "quote",
+        name: "Written quote",
+        body: "You get a line-item quote with the scope, the materials, the price, and the start date. No vague allowances buried in the total.",
+        deliverable: "The full quote in writing within five business days.",
+      },
+      {
+        icon: "build",
+        name: "Build",
+        body: "One crew, one lead, one schedule posted in your house. You get a written update every Friday, including anything that slipped and why.",
+        deliverable: "A weekly written update and a phone number a person actually answers.",
+      },
+    ],
+  },
+
+  estimator: {
+    title: "See a range before you write",
+    intro: "Most contractor sites will not put a number anywhere. Pick the project, the finish, and a rough size, and get an honest planning range.",
+    finishes: [
+      { label: "Essential", note: "Solid materials, clean work, no specialty upgrades." },
+      { label: "Custom", note: "The finish most of our East County jobs land on." },
+      { label: "Architectural", note: "Higher-spec cabinets, tile, and detailing." },
+    ],
+    startFinish: 1,
+    moversTitle: "What moves the number",
+    movers: [
+      "Moving plumbing or gas lines rather than reusing what is there",
+      "Taking out a wall that turns out to be load bearing",
+      "Cabinet and tile tier, which can swing a kitchen by $20,000 on its own",
+      "Permits and any structural engineering the city asks for",
+      "What we find once the walls are open, which we price in writing before touching it",
+    ],
+    footnote: "Ranges, not quotes. Hidden conditions, permits, and finish choices still move the number. Your written quote gives the real figure line by line.",
+  },
+
+  quote: {
+    title: "Tell us about your project",
+    intro: "About two minutes. Marcus reads every request himself, so you will not get an autoresponder. There is no obligation and we will not put you on a call list.",
+    unsure: "Not sure yet",
+    timeline: {
+      label: "When would you like work to start?",
+      help: "An honest guess is fine. \"Still planning\" is a real answer.",
+      options: ["As soon as possible", "1 to 3 months", "3 to 6 months", "6 months or later", "Still planning"],
+    },
+    budget: {
+      label: "What budget are you planning around?",
+      help: "A range is fine. This tells us what is realistic before anyone spends an afternoon on it.",
+      options: [
+        { label: "Under $30,000", upTo: 30_000 },
+        { label: "$30,000 to $60,000", upTo: 60_000 },
+        { label: "$60,000 to $100,000", upTo: 100_000 },
+        { label: "$100,000 to $150,000", upTo: 150_000 },
+        { label: "$150,000 or more" },
+      ],
+      unsure: "Not sure yet, I want guidance",
+    },
+    cityExample: "El Cajon or 92019",
+    detailsHint: "Rooms, rough size, and anything that worries you.",
+    sourceHint: "Google, a neighbor, drove past a job",
+    submit: "Get my free quote",
+    privacy: "We use this to prepare your estimate and nothing else. No spam, no newsletters, and we never sell or share your information with lead brokers.",
+    nextTitle: "What happens after you send this",
+    next: [
+      "You get a reply within one business day, usually the same afternoon.",
+      "A short phone call about scope and budget. No sales visit yet.",
+      "If it looks like a fit, we walk the space and send a fixed-price quote.",
+    ],
+    nextNote: "If your project is not a good fit for us, we will tell you that and point you to someone better suited. You will not be chased.",
+  },
+
   faq: {
-    eyebrow: "Questions",
-    title: "The things people ask before they call.",
-    intro: "Straight answers, with the written quote named as the source of the real number.",
+    title: "The things people ask before they call",
+    note: "Anything not answered here, put it in the form and we will answer it straight.",
     items: [
       {
-        question: "What does a remodel actually cost?",
-        answer:
-          "Bathrooms usually run $25,000 to $60,000. Kitchens run $45,000 to $110,000. ADUs start around $150,000. The written quote gives the real number, line by line, before you sign anything.",
+        q: "What does a remodel actually cost?",
+        a: "It depends on size and finish level, so here are honest ranges for East County. Bathrooms usually run $25,000 to $60,000. Kitchens run $45,000 to $110,000. Garage conversions start around $150,000 and detached ADUs around $250,000. Your quote gives the real number, line by line, before you sign anything.",
       },
       {
-        question: "How long will it take?",
-        answer:
-          "Bathrooms run three to five weeks. Kitchens run six to ten weeks. ADUs run five to eight months including permitting. The quote names a start date and a finish date.",
+        q: "How long will it take?",
+        a: "Bathrooms run three to five weeks. Kitchens run six to ten weeks. ADUs run five to eight months including permitting, which is the slowest part and the part we cannot fully control. Whole-home projects vary. Your quote names a start date and a finish date.",
       },
       {
-        question: "Do I need permits, and who pulls them?",
-        answer:
-          "Most of this work needs a permit, and we pull it. We prepare the drawings, submit to the city or county, and meet the inspectors. Permit time is built into the schedule.",
+        q: "Do I need permits, and who pulls them?",
+        a: "Yes, most of this work needs a permit, and we pull it. We prepare the drawings, submit to the city or county, and meet the inspectors. Permit timelines are set by the jurisdiction, not by us, so we build that wait into the schedule instead of hiding it.",
       },
       {
-        question: "Can we live in the house while you work?",
-        answer:
-          "Usually yes. For a single bath or kitchen we seal the work area and keep one path clean. For whole-home work we say plainly if you should move out for a stretch.",
+        q: "Can we live in the house while you work?",
+        a: "Usually yes. For a single bathroom or kitchen, we seal off the work area, run dust containment, and keep one path clean. For a kitchen we set up a temporary sink and counter. For whole-home work, we will tell you honestly if you should move out.",
       },
       {
-        question: "How does the payment schedule work?",
-        answer:
-          "Payments follow the work. A deposit to start, then progress payments tied to completed milestones. You never pay for work that has not happened.",
+        q: "How does the payment schedule work?",
+        a: "Payments follow the work, not the calendar. A deposit to start, then progress payments tied to completed milestones like demo, rough-in, inspection, and finish. You never pay for work that has not happened. The final payment comes after your punch list is closed out.",
       },
       {
-        question: "What if the job changes after walls are open?",
-        answer:
-          "Changes go through a written change order you approve before we touch them. Hidden conditions are priced the same way. Nothing is added without a signature.",
+        q: "What happens if it goes over budget or over schedule?",
+        a: "Two things cause overruns. You change your mind, or we open a wall and find something bad. Changes go through a written change order you approve before we touch it. Hidden conditions get priced the same way. Nothing gets added to your bill without your signature.",
       },
     ],
   },
-  estimator: {
-    eyebrow: "Quote estimator",
-    title: "See a range, then send the brief.",
-    intro:
-      "Pick the job, the size, and the finish. The estimator writes a structured brief into the form so the first email already has the details that matter.",
-    sizes: [
-      { id: "compact", label: "Compact", multiplier: 0.85 },
-      { id: "typical", label: "Typical", multiplier: 1 },
-      { id: "large", label: "Large", multiplier: 1.25 },
+
+  // Shown on the services page. Set to null to leave it out.
+  packages: {
+    title: "Three ways a project usually starts",
+    intro: "These are planning ranges. The written quote is the number that counts.",
+    items: [
+      {
+        name: "One bathroom",
+        price: "$25,000 to $60,000",
+        timeline: "Three to five weeks",
+        body: "A single bath, taken to the studs and rebuilt, with a tight written scope.",
+        includes: ["On-site measure and written range", "Fixed-price quote before demolition", "Weekly written update"],
+      },
+      {
+        name: "Full kitchen",
+        price: "$45,000 to $110,000",
+        timeline: "Six to ten weeks",
+        body: "A kitchen rebuilt around how the house is used, walls included.",
+        includes: [
+          "Layout, lighting and finish plan",
+          "Permits handled for you",
+          "One lead from demolition to punch list",
+        ],
+      },
+      {
+        name: "ADU",
+        price: "From $150,000",
+        timeline: "Five to eight months",
+        body: "A garage conversion or a detached unit with its own entry.",
+        includes: ["Plans and city submittals", "Payments tied to milestones", "A finish date named in the quote"],
+      },
     ],
-    finishes: [
-      { id: "practical", label: "Practical", multiplier: 0.9 },
-      { id: "signature", label: "Signature", multiplier: 1 },
-      { id: "custom", label: "Custom", multiplier: 1.2 },
+  },
+
+  // The about page. Set to null to leave it and its links out.
+  about: {
+    title: "One lead, one schedule, one phone that gets answered",
+    lead: "The person who measures your house is the person who runs your job.",
+    body: [
+      "Marcus walks every project before a price goes out, and stays on it until the punch list is closed. The crew is our own, so the people you meet in week one are the people you see in week eight.",
+      "You get the scope, the price and the start date in writing. When something behind a wall changes the plan, you see it, you get a price for it, and nothing moves until you sign.",
     ],
-    timelines: [
-      { id: "asap", label: "As soon as possible" },
-      { id: "quarter", label: "1 to 3 months" },
-      { id: "half", label: "3 to 6 months" },
-      { id: "planning", label: "Still planning" },
+    facts: [
+      { label: "Based in", value: "El Cajon, California" },
+      { label: "Working in", value: "El Cajon, La Mesa, Santee, Alpine and Rancho San Diego" },
+      { label: "Hours", value: "Monday to Friday, 7:30 to 4:00" },
+      { label: "Reply time", value: "Within one business day" },
     ],
-    footnote:
-      "Ranges, not quotes. The written quote is the number that counts, after a walkthrough.",
   },
-  contact: {
-    eyebrow: "Start a project",
-    title: "Send the brief. Get a written reply.",
-    intro:
-      "The estimator can fill this in. A person reads every request. There is no obligation and no call list.",
-    submitLabel: "Send the project brief",
-    privacy:
-      "We use this to prepare your estimate and nothing else. Details are never sold or shared with lead brokers.",
+
+  thanks: {
+    title: "Got it. We will call you.",
+    body: "We got your request. A person from our office will call you within one business day to ask a few questions and set a walkthrough. If we cannot reach you by phone, we will follow up by email the same day.",
+    saveTitle: "Save our number",
+    saveBody: "Add us to your contacts now so you recognize the call when it comes in.",
+    urgentTitle: "If it is urgent",
+    urgentBody: "If you have water damage, no working bathroom, or a job someone else walked off of, call the office directly and say it is urgent. We move those to the front.",
+    prepTitle: "What to have ready for the call",
+    prep: [
+      "Rough measurements of the room, even paced out",
+      "A few phone photos of the space as it is now",
+      "Any saved pictures of what you are going for",
+      "HOA rules, if your neighborhood has them",
+    ],
+    checklistTitle: "What to ask every contractor you talk to",
+    checklistIntro: "You are probably getting other quotes. You should. Here is how to compare them fairly.",
+    checklist: [
+      "Is the quote line by line, or one number with allowances buried in it?",
+      "What deposit are you asking for, and what does California allow?",
+      "Who is my single point of contact once work starts?",
+      "How do change orders work, and do I approve the cost before the work happens?",
+      "Is the crew yours, or subcontracted out job by job?",
+      "What warranty do I get in writing, and for how long?",
+      "Who pulls the permits, and what happens if the city is slow?",
+      "How often will I get an update, and in what form?",
+      "What happens to my schedule if you find something behind a wall?",
+      "Can I talk to someone whose job you finished recently?",
+    ],
   },
-  demo: {
-    enabled: true,
-    banner:
-      "Studio showcase. Ridgeview Remodeling is a fictional brand used to demonstrate this starter kit.",
-    jsonLdNote:
-      "Fictional business. This is a starter-kit demonstration, not a real contractor. Ridgeview Remodeling does not exist, holds no license, and has never built anything.",
-  },
+
   footer: {
-    blurb:
-      "Ridgeview Remodeling. Kitchens, bathrooms, ADUs, and whole-home remodels in East County San Diego.",
+    blurb: "Ridgeview Remodeling. Kitchens, bathrooms, ADUs, and whole-home remodels in East County San Diego. Serving El Cajon, La Mesa, Santee, Alpine, and Rancho San Diego.",
+    credit: { label: "Site by Nifty Studio", href: "https://niftystudio.pages.dev/" },
   },
 };
-
-export default brand;

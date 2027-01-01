@@ -1,13 +1,15 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import Layout from "@layouts/Layout.astro";
 import { brand } from "../data/brand";
 import { withBase } from "../lib/paths";
 ---
 
-<Layout title={`Page not found | ${brand.business.name}`} description="That page is not on this site." noindex={true}>
-  <section class="wrap py-24">
-    <p class="eyebrow">404</p>
-    <h1 class="mt-4 font-display text-5xl">That page is not here.</h1>
-    <a class="btn btn-primary mt-8" href={withBase("/")}>Back home</a>
+<Layout page="about" title={`Page not found | ${brand.business.name}`}>
+  <section class="ground py-24 lg:py-40">
+    <div class="mx-auto max-w-content px-5 sm:px-8">
+      <h1 class="t-display max-w-3xl text-ink-900">That page is not here</h1>
+      <p class="t-lead mt-5">The link may be old. Everything is one step from the home page.</p>
+      <a href={withBase()} class="btn btn-primary mt-8">Back to home</a>
+    </div>
   </section>
 </Layout>

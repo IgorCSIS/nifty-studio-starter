@@ -1,0 +1,22 @@
+---
+/**
+ * Trust strip, immediately under the hero so the proof lands while the hero
+ * claim is still on screen.
+ *
+ * Text, not badge images. A row of association logos reads as decoration; a
+ * plain statement reads as a fact. Say only what is true of the client.
+ */
+import { brand } from "../data/brand";
+import Icon from "@components/Icon.astro";
+---
+
+<section aria-label="At a glance" class="bg-[#e9dccb]">
+  <ul class="mx-auto grid max-w-content grid-cols-2 gap-x-6 gap-y-3 px-5 py-5 sm:px-8 md:flex md:items-center md:justify-between">
+    {brand.trust.map((item) => (
+      <li class="flex items-center gap-2 text-small font-medium text-ink-600">
+        <Icon name="check" class="h-4 w-4 shrink-0 text-ember-600" />
+        {item}
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,38 +1,64 @@
 ---
+/** Footer: the one action again, every page, and the service area for local search. */
 import { brand } from "../data/brand";
-import { withBase } from "../lib/paths";
+import Brand from "@components/Brand.astro";
+import Icon from "@components/Icon.astro";
+import { linkFrom, withBase, type Page } from "../lib/paths";
+import { phoneHref } from "../lib/business";
+import { menuLinks, pageLinks } from "../lib/menu";
 
-const year = new Date().getFullYear();
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { business, footer, demo, cta } = brand;
+const links = [...menuLinks, ...pageLinks].map((item) => ({ ...item, href: linkFrom(page, item.href) }));
+const primaryCta =
+  page === "thanks"
+    ? { label: "Back to home", href: withBase() }
+    : { label: cta.label, href: linkFrom(page, "#quote") };
 ---
 
-<footer class="mt-24 border-t border-line bg-surface py-14">
-  <div class="wrap grid gap-10 md:grid-cols-3">
-    <div>
-      <p class="font-display text-2xl">{brand.business.name}</p>
-      <p class="mt-3 max-w-sm text-mute">{brand.footer.blurb}</p>
+<footer class="band-dark relative z-10 mt-0">
+  <div class="mx-auto max-w-content px-5 py-16 sm:px-8">
+    <div class="grid gap-12 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <span class="brand">
+          <Brand />
+        </span>
+        <p class="t-body mt-5 text-small text-sand-400">{footer.blurb}</p>
+        <a href={phoneHref} class="mt-5 inline-flex items-center gap-2 text-lead font-semibold text-sand-100 hover:text-accentDark">
+          <Icon name="phone" class="h-5 w-5" />
+          {business.phone}
+        </a>
+      </div>
+
+      <nav class="md:col-span-3" aria-label="Footer">
+        <p class="text-small font-semibold text-sand-400">On this site</p>
+        <ul class="mt-4 space-y-2.5 text-small">
+          {links.map((item) => (
+            <li><a href={item.href} class="text-sand-100 hover:text-accentDark">{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="md:col-span-4">
+        <p class="text-small font-semibold text-sand-400">Service area</p>
+        <p class="mt-4 text-small text-sand-100">{business.cities.join(" · ")}</p>
+        <a href={primaryCta.href} class="btn btn-primary mt-6 w-full sm:w-auto">{primaryCta.label}</a>
+      </div>
     </div>
-    <div>
-      <p class="eyebrow">Visit</p>
-      <p class="mt-3">{brand.business.city}, {brand.business.region}</p>
-      <p class="text-mute">{brand.business.serviceAreas.join(", ")}</p>
-      <p class="mt-3">
-        <a href={brand.business.phoneHref}>{brand.business.phone}</a>
-      </p>
-      <p>
-        <a href={`mailto:${brand.business.email}`}>{brand.business.email}</a>
-      </p>
+
+    <div class="mt-14 space-y-3 border-t border-[color:var(--line-dark)] pt-6 text-small text-sand-400">
+      {demo && <p>{demo.footer}</p>}
+      {business.license && <p>{business.license}</p>}
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; {new Date().getFullYear()} {business.name}</p>
+        {footer.credit && (
+          <a href={footer.credit.href} class="text-sand-100 underline underline-offset-2 hover:text-accentDark">{footer.credit.label}</a>
+        )}
+      </div>
     </div>
-    <div>
-      <p class="eyebrow">Pages</p>
-      <ul class="mt-3 space-y-2">
-        <li><a href={withBase("/")}>Home</a></li>
-        <li><a href={withBase("/services/")}>Services</a></li>
-        <li><a href={withBase("/about/")}>About</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="wrap mt-10 text-sm text-mute">
-    <p>&copy; {year} {brand.business.legalName}. {brand.business.hours}.</p>
-    {brand.demo.enabled && <p class="mt-2">{brand.demo.banner}</p>}
   </div>
 </footer>

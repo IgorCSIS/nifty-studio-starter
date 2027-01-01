@@ -1,107 +1,111 @@
 ---
+/** The document shell: head, nav, footer and the shared scripts. */
 import "../styles/global.css";
-import "lenis/dist/lenis.css";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
-import JsonLd from "../components/JsonLd.astro";
+import Nav from "@components/Nav.astro";
+import Footer from "@components/Footer.astro";
 import { brand } from "../data/brand";
-import { withBase } from "../lib/paths";
+import { absolute, withBase, type Page } from "../lib/paths";
+import { schemaGraph } from "../lib/schema";
 
 interface Props {
+  page: Page;
   title?: string;
   description?: string;
-  noindex?: boolean;
 }
 
-const {
-  title = brand.seo.title,
-  description = brand.seo.description,
-  noindex = false,
-} = Astro.props;
-
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(withBase("og-image.svg"), Astro.site).href;
-const tokenStyle = [
-  `--color-background:${brand.palette.background}`,
-  `--color-surface:${brand.palette.surface}`,
-  `--color-ink:${brand.palette.ink}`,
-  `--color-accent:${brand.palette.accent}`,
-  `--color-mute:${brand.palette.mute}`,
-  `--font-display:"${brand.typography.display}", Georgia, serif`,
-  `--font-body:"${brand.typography.body}", system-ui, sans-serif`,
-].join(";");
+const { page, title = brand.seo.title, description = brand.seo.description } = Astro.props;
+const canonical = absolute(Astro.url.pathname, Astro.site);
+const shareImage = absolute(withBase("share.png"), Astro.site);
+const graph = schemaGraph(absolute(withBase(), Astro.site), canonical, shareImage, page === "home");
+const noindex = page === "thanks";
 ---
 
 <!doctype html>
-<html lang="en" style={tokenStyle}>
+<html lang="en" style={`--display-settings:${brand.fonts.displaySettings}`}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={brand.palette.background} />
+    <meta name="theme-color" content="#E2D0BE" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content={brand.seo.locale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <JsonLd />
+    <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, "\\u003c")} is:inline />
 
-    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
+    <link rel="icon" type="image/png" sizes="96x96" href={withBase("made/icon-96.png")} />
+    <link rel="apple-touch-icon" href={withBase("made/touch-180.png")} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={brand.typography.googleFontsHref} />
+    <link rel="stylesheet" href={brand.fonts.stylesheet} />
 
+    <!-- Scroll reveals start hidden in CSS so nothing flashes before the
+         motion module runs. With scripting off that module never runs, so
+         this returns everything to its visible state. -->
     <noscript>
       <style>
-        .hero-copy,
-        .hero-copy .line,
         [data-reveal],
-        .monogram-stroke {
-          opacity: 1 !important;
-          transform: none !important;
-          stroke-dashoffset: 0 !important;
-        }
+        [data-split],
+        [data-hero-fade] { opacity: 1 !important; transform: none !important; }
       </style>
     </noscript>
+    <script is:inline>
+      (function () {
+        try {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          document.documentElement.classList.add("motion");
+          window.setTimeout(function () {
+            if (window.__motionReady) return;
+            document.documentElement.classList.remove("motion");
+            document.querySelectorAll("[data-reveal], [data-split], [data-hero-fade]").forEach(function (el) {
+              el.classList.add("is-visible");
+              el.style.opacity = "1";
+              el.style.transform = "none";
+            });
+          }, 2500);
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
-    <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-background" href="#main">
+
+  <body class="relative">
+    <div class="grain" aria-hidden="true"></div>
+
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ink-800 focus:px-5 focus:py-3 focus:font-semibold focus:text-sand-50"
+    >
       Skip to content
     </a>
 
-    {
-      brand.demo.enabled && (
-        <div class="bg-ink px-4 py-2 text-center text-sm text-background">
-          {brand.demo.banner}
-        </div>
-      )
-    }
+    <Nav page={page} />
 
-    <Nav />
-
-    <main id="main">
+    <main id="main" class="relative z-10">
       <slot />
     </main>
 
-    <Footer />
+    <Footer page={page} />
 
     <script>
       import { initMotion } from "../scripts/motion";
-      import { initBeforeAfter } from "../scripts/before-after";
+      import { initNav } from "../scripts/nav";
+      import { initQuoteForm } from "../scripts/form";
       import { initEstimator } from "../scripts/estimator";
-      import { initContactForm } from "../scripts/form";
 
       initMotion();
-      initBeforeAfter();
+      initNav();
+      initQuoteForm();
       initEstimator();
-      initContactForm();
     </script>
   </body>
 </html>

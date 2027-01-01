@@ -1,111 +1,200 @@
+/**
+ * Site motion: Lenis smooth scroll and GSAP entrances. Everything here is skipped when the visitor asks for
+ * reduced motion, and every target starts visible so a slow or missing
+ * script never leaves the page blank.
+ */
+
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+let lenis: Lenis | null = null;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function initLenis(): void {
-  if (prefersReducedMotion()) return;
+function coarsePointer(): boolean {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
 
-  const lenis = new Lenis({
-    autoRaf: false,
+function markReady(): void {
+  (window as Window & { __motionReady?: boolean }).__motionReady = true;
+}
+
+function revealAll(): void {
+  document.documentElement.classList.remove("motion");
+  document.querySelectorAll<HTMLElement>("[data-reveal], [data-split], [data-hero-fade]").forEach((el) => {
+    el.classList.add("is-visible");
+    el.style.opacity = "1";
+    el.style.transform = "none";
+    el.style.filter = "none";
+  });
+}
+
+export function scrollToId(id: string): void {
+  const target = document.getElementById(id.replace(/^#/, ""));
+  if (!target) return;
+
+  if (lenis) {
+    lenis.scrollTo(target);
+    return;
+  }
+
+  target.scrollIntoView({
+    behavior: prefersReducedMotion() ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
+function initLenis(): void {
+  // Touch phones stay on native scroll. Fine-pointer desktops get the
+  // weighted Lenis feel without fighting a coarse pointer.
+  if (coarsePointer() || window.innerWidth < 768) return;
+
+  document.documentElement.style.scrollBehavior = "auto";
+
+  lenis = new Lenis({
+    lerp: 0.085,
+    smoothWheel: true,
+    syncTouch: false,
     anchors: true,
-    respectReducedMotion: true,
+    autoRaf: false,
   });
 
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
+    lenis?.raf(time * 1000);
   });
   gsap.ticker.lagSmoothing(0);
 }
 
-function initHero(): void {
-  const headline = document.querySelector<HTMLElement>("[data-hero-headline]");
-  const strokes = document.querySelectorAll<SVGGeometryElement>(".monogram-stroke");
-
-  if (prefersReducedMotion()) {
-    gsap.set([".hero-copy", "[data-reveal]"], { opacity: 1, y: 0 });
-    gsap.set(strokes, { drawSVG: "100%" });
-    return;
-  }
-
-  if (strokes.length) {
-    gsap.set(strokes, { drawSVG: "0%" });
-    gsap.to(strokes, {
-      drawSVG: "100%",
-      duration: 1.4,
-      stagger: 0.12,
-      ease: "power2.inOut",
-    });
-  }
-
-  if (!headline) return;
-
-  const split = SplitText.create(headline, {
+function splitHeading(heading: HTMLElement): void {
+  SplitText.create(heading, {
     type: "lines",
     mask: "lines",
-    linesClass: "line",
-  });
-
-  gsap.from(split.lines, {
-    yPercent: 110,
-    duration: 0.9,
-    stagger: 0.08,
-    ease: "power3.out",
-    delay: 0.15,
+    autoSplit: true,
+    aria: "auto",
+    linesClass: "split-line",
+    onSplit(self) {
+      gsap.set(heading, { opacity: 1 });
+      return gsap.from(self.lines, {
+        yPercent: 110,
+        duration: 0.82,
+        stagger: 0.07,
+        ease: "power3.out",
+        delay: 0.08,
+      });
+    },
   });
 }
 
-function initReveals(): void {
-  const items = gsap.utils.toArray<HTMLElement>("[data-reveal]");
-  if (!items.length) return;
+function initHeadlineReveals(): void {
+  document.querySelectorAll<HTMLElement>("[data-split]").forEach((heading) => {
+    splitHeading(heading);
+  });
+}
 
-  if (prefersReducedMotion()) {
-    gsap.set(items, { opacity: 1, y: 0 });
-    return;
-  }
+function initHeroEntrance(): void {
+  const fades = document.querySelectorAll<HTMLElement>("[data-hero-fade]");
+  if (fades.length === 0) return;
 
-  document.querySelectorAll<HTMLElement>("[data-stagger]").forEach((group) => {
-    const cards = group.querySelectorAll<HTMLElement>("[data-reveal]");
-    if (!cards.length) return;
-    gsap.from(cards, {
-      opacity: 0,
-      y: 32,
-      duration: 0.65,
-      stagger: 0.12,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: group,
-        start: "top 82%",
-      },
-    });
+  gsap.fromTo(
+    fades,
+    { autoAlpha: 0, y: 18 },
+    {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.78,
+      stagger: 0.08,
+      delay: 0.18,
+      ease: "power3.out",
+    },
+  );
+}
+
+function settleReveal(targets: HTMLElement[]): void {
+  targets.forEach((el) => {
+    el.classList.add("is-visible");
+  });
+  gsap.set(targets, { clearProps: "transform" });
+}
+
+function initSectionReveals(): void {
+  const singles = gsap.utils.toArray<HTMLElement>("[data-reveal]").filter((el) => {
+    return !el.closest("[data-stagger]");
   });
 
-  items.forEach((item) => {
-    if (item.closest("[data-stagger]")) return;
-    gsap.from(item, {
-      opacity: 0,
-      y: 28,
-      duration: 0.7,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: item,
-        start: "top 86%",
+  singles.forEach((el) => {
+    const delay = Number(el.dataset.revealDelay ?? 0) / 1000;
+    gsap.fromTo(
+      el,
+      { autoAlpha: 0, y: 16 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        delay,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          once: true,
+        },
+        onComplete: () => settleReveal([el]),
       },
-    });
+    );
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-stagger]").forEach((group) => {
+    const items = Array.from(
+      group.querySelectorAll<HTMLElement>(":scope > [data-reveal], :scope > li[data-reveal], :scope > article[data-reveal]"),
+    );
+    if (items.length === 0) return;
+
+    gsap.fromTo(
+      items,
+      { autoAlpha: 0, y: 20 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.68,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: group,
+          start: "top 84%",
+          once: true,
+        },
+        onComplete: () => settleReveal(items),
+      },
+    );
   });
 }
 
 export function initMotion(): void {
-  document.documentElement.classList.add("js");
-  initLenis();
-  initHero();
-  initReveals();
+  if (prefersReducedMotion()) {
+    revealAll();
+    markReady();
+    return;
+  }
+
+  document.documentElement.classList.add("motion");
+
+  try {
+    initLenis();
+    initHeadlineReveals();
+    initHeroEntrance();
+    initSectionReveals();
+    markReady();
+    ScrollTrigger.refresh();
+  } catch (error) {
+    console.error(error);
+    revealAll();
+    markReady();
+  }
 }

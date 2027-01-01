@@ -1,9 +1,10 @@
 /*
- * Global stylesheet for the Nifty Studio starter kit.
+ * Global styles: type, buttons, surfaces, form fields and the nav.
  *
- * Brand tokens land as CSS custom properties. Layout.astro writes the live
- * values from src/data/brand.ts onto :root, so swapping a client palette
- * restyles the site without hunting through components.
+ * The Tailwind directives come first so the layers below can extend the base
+ * cleanly. Tokens live in tailwind.config.mjs; this file holds the type
+ * primitives, the reusable surfaces, and the motion, which are the things
+ * Tailwind utilities express badly.
  */
 
 @tailwind base;
@@ -12,235 +13,383 @@
 
 @layer base {
   :root {
-    --color-background: #faf7f2;
-    --color-surface: #f3ede3;
-    --color-ink: #0f1c2e;
-    --color-accent: #c2410c;
-    --color-mute: #5c564c;
-    --color-line: color-mix(in srgb, var(--color-ink) 14%, var(--color-background));
-    --color-on-accent: #ffffff;
-    --font-display: "Fraunces", Georgia, serif;
-    --font-body: "Manrope", system-ui, sans-serif;
-    --header-h: 4.75rem;
+    /* Three curves, used consistently. Nothing here overshoots. */
     --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
     --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+
+    --header-h: 4.5rem;
+
+    --line: #e4dbcc;
+    --line-strong: #94836c;
+    --line-dark: rgba(250, 247, 242, 0.14);
+    --line-dark-strong: rgba(250, 247, 242, 0.42);
   }
 
   html {
-    scroll-padding-top: calc(var(--header-h) + 1.25rem);
-    background-color: var(--color-background);
-    color: var(--color-ink);
-    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
+    background-color: theme("colors.ground.DEFAULT");
+    color: theme("colors.ink.800");
+    font-family: theme("fontFamily.sans");
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
   body {
+    font-size: theme("fontSize.body[0]");
     min-height: 100vh;
-    font-size: 1.0625rem;
-    line-height: 1.65;
   }
 
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    font-weight: 560;
-    letter-spacing: -0.03em;
+  h1, h2, h3 {
+    font-family: theme("fontFamily.display");
+    font-variation-settings: var(--display-settings, normal);
     text-wrap: balance;
-    line-height: 1.05;
   }
 
-  p {
-    text-wrap: pretty;
-  }
+  p { text-wrap: pretty; }
 
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background-color: theme("colors.ember.600");
+    color: #ffffff;
   }
 
+  /* Focus is two-tone so it stays visible on sand and on navy without
+     relying on color alone: a solid ring plus an offset halo. */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 3px;
+    outline: 2px solid theme("colors.ink.800");
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
-  img,
-  svg {
-    display: block;
-    max-width: 100%;
+  .on-dark :focus-visible,
+  .band-dark :focus-visible {
+    outline-color: theme("colors.sand.50");
+  }
+
+  /* Reduced motion means no movement and no length changes. Content must
+     still end up visible, and state changes still perceptible, so short
+     opacity fades are kept and everything transform-based is removed. */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+
+    [data-reveal],
+    [data-split],
+    [data-hero-fade] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 }
 
 @layer components {
-  .wrap {
-    width: min(72rem, calc(100% - 2.5rem));
-    margin-inline: auto;
-  }
+  /* ---------------------------------------------------------------
+     Type primitives
+     --------------------------------------------------------------- */
+  .t-display { @apply font-display text-display font-semibold; }
+  .t-h2 { @apply font-display text-h2; font-weight: 650; }
+  .t-h3 { @apply font-display text-h3 font-semibold; }
+  .t-lead { @apply text-lead text-ink-600; max-width: 44ch; }
+  .t-body { @apply text-body; max-width: 68ch; }
+  .t-small { @apply text-small; }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-mute);
-  }
-
-  .eyebrow::before {
-    content: "";
-    width: 2.25rem;
-    height: 1px;
-    background: var(--color-accent);
-  }
-
+  /* ---------------------------------------------------------------
+     Buttons. Each body is a rendered capsule: glazed terracotta in a brass
+     and navy bezel, or navy enamel with a terracotta edge. border-image
+     keeps the rounded ends true and stretches only the plain middle, so one
+     small file fits every label. The page draws the shadow, which is what
+     tightens when the button is pressed.
+     --------------------------------------------------------------- */
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 3rem;
-    padding: 0.85rem 1.5rem;
-    border-radius: 999px;
-    font-weight: 700;
-    text-decoration: none;
+    --h: 3.5rem;
+    @apply relative isolate inline-flex items-center justify-center rounded-full font-display;
+    gap: 0.75rem;
+    height: var(--h);
+    padding: 0 calc(var(--h) * 0.52) 0.05em;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1;
     white-space: nowrap;
-    transition: transform 180ms var(--ease-settle), background-color 180ms ease, color 180ms ease;
+    color: #fff8ec;
+    text-shadow: 0 1px 1px rgba(40, 10, 0, 0.45);
+    box-shadow:
+      0 1px 2px rgba(56, 26, 8, 0.4),
+      0 9px 14px -7px rgba(74, 32, 10, 0.55),
+      0 22px 30px -16px rgba(74, 32, 10, 0.5);
+    transition:
+      transform 420ms var(--ease-settle),
+      box-shadow 420ms var(--ease-settle);
   }
 
-  .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 0 solid transparent;
+    border-width: 0 calc(var(--h) * 0.75);
+    border-image: var(--capsule) 0 126 fill;
+    transition: filter 420ms var(--ease-settle);
   }
 
-  .btn-secondary {
-    color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 28%, transparent);
+  /* A soft light that crosses the glaze once when the pointer arrives. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    inset-inline: calc(var(--h) * 0.09);
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(100deg, transparent 38%, rgba(255, 236, 205, 0.34) 50%, transparent 62%) no-repeat 150% 0 / 260% 100%;
+    pointer-events: none;
   }
+
+  .btn-primary { --capsule: url("../assets/made/capsule-terra.webp"); }
+  .btn-secondary { --capsule: url("../assets/made/capsule-navy.webp"); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); }
+  .btn-small { --h: 2.875rem; font-size: 1rem; }
+
+  /* The round seat for the arrow or phone, let into the end of the capsule. */
+  .btn-seat {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--h) * 0.6);
+    height: calc(var(--h) * 0.6);
+    margin-right: calc(var(--h) * -0.32);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 120%, theme("colors.enamel.lit"), theme("colors.ink.800") 70%);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(236, 186, 110, 0.75),
+      0 1px 0 1px rgba(255, 226, 180, 0.28);
+    color: #ffe6bf;
+  }
+  .btn-seat svg { transition: transform 420ms var(--ease-settle); }
+  .btn-secondary .btn-seat { background: radial-gradient(circle at 50% 120%, theme("colors.glaze.lit"), theme("colors.glaze.low") 70%); }
 
   @media (hover: hover) {
-    .btn-primary:hover,
-    .btn-secondary:hover {
-      transform: translateY(-1px);
-    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:hover::before { filter: brightness(1.09) saturate(1.04); }
+    .btn:hover::after { background-position: -50% 0; transition: background-position 900ms var(--ease-hover); }
+    .btn:hover .btn-seat svg { transform: translateX(2px); }
   }
 
-  .card {
-    background: var(--color-surface);
-    border-radius: 1.25rem;
-    box-shadow: 0 1px 0 var(--color-line);
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 1px 1px rgba(56, 26, 8, 0.5),
+      0 3px 5px -2px rgba(74, 32, 10, 0.6),
+      0 6px 10px -8px rgba(74, 32, 10, 0.5);
+    transition-duration: 90ms;
   }
+  .btn:active::before { filter: brightness(0.93); transition-duration: 90ms; }
+  .btn:focus-visible { border-radius: 999px; outline-offset: 4px; }
+
+  /* The mark: a small enamel badge beside the name set in the house serif. */
+  .brand { @apply inline-flex items-center text-ink-900; gap: 0.75rem; }
+  .brand img { width: 2.875rem; height: 2.875rem; border-radius: 26%; box-shadow: 0 1px 2px rgba(56, 26, 8, 0.4), 0 8px 12px -6px rgba(74, 32, 10, 0.55); }
+  .brand-name { @apply font-display; display: block; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.025em; line-height: 1; }
+  .band-dark .brand { @apply text-sand-50; }
+  .brand-line { display: block; margin-top: 0.3rem; font-size: 0.8125rem; font-weight: 500; line-height: 1; color: theme("colors.ink.600"); }
+  .band-dark .brand-line { color: theme("colors.sand.400"); }
+
+  /* ---------------------------------------------------------------
+     Surfaces
+     --------------------------------------------------------------- */
+  /* One warm light from the upper left, the same sun as the renders: a lit
+     top edge, a shaded lower edge, and a long soft shadow in brown. */
+  .card {
+    @apply rounded-panel;
+    background: linear-gradient(160deg, #fffaf0, #f7ecdc 70%, #f1e3cf);
+    box-shadow:
+      inset 0 1px 0 #fffdf8,
+      inset 0 -1px 0 rgba(140, 98, 58, 0.22),
+      0 1px 2px rgba(74, 32, 10, 0.18),
+      0 18px 30px -18px rgba(74, 32, 10, 0.42),
+      0 44px 60px -44px rgba(74, 32, 10, 0.4);
+  }
+
+  .on-dark .card,
+  .band-dark .card {
+    background: linear-gradient(160deg, theme("colors.enamel.panel"), theme("colors.enamel.mid") 60%, theme("colors.enamel.low"));
+    box-shadow:
+      inset 0 1px 0 rgba(190, 215, 240, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+      0 24px 36px -20px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Sections roll from lit ground to shaded ground instead of changing color
+     at a hard line. */
+  .ground { background: linear-gradient(theme("colors.ground.DEFAULT"), theme("colors.ground.light") 45%, theme("colors.ground.DEFAULT")); }
+
+  /* Paper grain. One fixed layer, inline, about 1.2KB, no request. This is
+     the highest-return detail for making flat off-white read as paper. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.055;
+    mix-blend-mode: multiply;
+  }
+
+  /* Multiply would crush the navy bands, so they carry their own lighter
+     grain in screen mode instead. */
+  .band-dark {
+    @apply bg-ink-800 text-sand-100;
+    background-image: radial-gradient(75% 46% at 28% 50%, theme("colors.enamel.glow / 32%"), transparent);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .band-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.045;
+    mix-blend-mode: screen;
+  }
+
+  .band-dark > * { position: relative; z-index: 1; }
+
+  .divider-accent { stroke: theme("colors.ember.600"); }
+
+  .rule { @apply border-0 bg-line; height: 1px; }
+
+  /* ---------------------------------------------------------------
+     Form controls. Boundaries use line-strong (3.43:1), never the
+     decorative hairline, because a control's edge is a WCAG 1.4.11 target.
+     --------------------------------------------------------------- */
+  .field-label { @apply mb-1.5 block text-small font-semibold text-ink-800; }
+  .field-help { @apply mt-1.5 block text-small text-ink-500; }
 
   .field {
-    width: 100%;
-    min-height: 3rem;
+    @apply w-full text-body text-ink-800;
+    border-radius: 0.75rem;
+    background-color: #fffaf1;
+    min-height: 3.25rem;
     padding: 0.75rem 1rem;
-    border: 0;
-    border-radius: 0.85rem;
-    background: var(--color-background);
-    color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 22%, transparent);
+    box-shadow: inset 0 0 0 1px #8f775c, inset 0 3px 6px -2px rgba(74, 32, 10, 0.32), 0 1px 0 rgba(255, 250, 240, 0.7);
+    transition: box-shadow 140ms var(--ease-hover);
   }
+
+  .field::placeholder { color: theme("colors.ink.500"); }
+
+  .field:hover { box-shadow: inset 0 0 0 1px theme("colors.ink.600"), inset 0 3px 6px -2px rgba(74, 32, 10, 0.32), 0 1px 0 rgba(255, 250, 240, 0.7); }
 
   .field:focus {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid theme("colors.ink.800");
     outline-offset: 2px;
+    box-shadow: inset 0 0 0 1px theme("colors.ink.800");
   }
 
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    height: var(--header-h);
-    background: color-mix(in srgb, var(--color-background) 88%, transparent);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 1px 0 var(--color-line);
+  /* Invalid state is driven by a data attribute rather than :invalid, so an
+     untouched empty required field is not red before anyone has typed. */
+  .field[data-invalid="true"] {
+    box-shadow: inset 0 0 0 2px theme("colors.danger.line");
+    background-color: theme("colors.danger.bg");
   }
 
-  .hero-copy,
-  .hero-copy .line,
+  select.field {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23594a38' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+
+  /* ---------------------------------------------------------------
+     Scroll reveal. The base state lives in CSS so nothing flashes before
+     the observer runs; a noscript rule and a reduced-motion rule both
+     return it to the visible state.
+     --------------------------------------------------------------- */
   [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 640ms var(--ease-settle),
+      transform 640ms var(--ease-settle);
+  }
+
+  [data-reveal].is-visible {
     opacity: 1;
     transform: none;
   }
 
-  .monogram-stroke {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  /* Motion starts hidden only after the inline head script adds html.motion.
+     If that script never runs, or the motion module never reports ready,
+     the timeout in Layout.astro strips the class and content stays visible. */
+  html.motion [data-split],
+  html.motion [data-hero-fade] {
+    opacity: 0;
   }
 
-  .compare {
-    isolation: isolate;
+  html.motion [data-reveal]:not(.is-visible) {
+    opacity: 0;
   }
 
-  .compare-after {
-    z-index: 0;
+  .split-line {
+    will-change: transform;
   }
 
-  .compare-before {
-    z-index: 1;
-    clip-path: inset(0 48% 0 0);
+  .split-line-mask {
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
   }
 
-  .compare-handle {
-    left: 52%;
-    z-index: 2;
+  /* ---------------------------------------------------------------
+     Nav
+     --------------------------------------------------------------- */
+  .site-header { transition: background-color 420ms var(--ease-hover), box-shadow 420ms var(--ease-hover); }
+
+  .site-header.is-scrolled {
+    background-color: rgba(238, 224, 207, 0.86);
+    backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 1px 0 rgba(255, 250, 240, 0.7) inset, 0 14px 30px -22px rgba(74, 32, 10, 0.7);
   }
 
-  .compare-range {
-    z-index: 3;
-  }
+  /* On the home page the header floats on the hero's own sky. */
+  body:has(#hero) .site-header { margin-bottom: calc(var(--header-h) * -1); }
+  body:has(#hero.is-night) .site-header:not(.is-scrolled) .brand,
+  body:has(#hero.is-night) .site-header:not(.is-scrolled) .brand-line,
+  body:has(#hero.is-night) .site-header:not(.is-scrolled) .nav-call,
+  body:has(#hero.is-night) .site-header:not(.is-scrolled) .nav-call svg,
+  body:has(#hero.is-night) .site-header:not(.is-scrolled) #menu-toggle { color: theme("colors.sand.50"); }
 
-  .compare-copy {
-    background: linear-gradient(to top, color-mix(in srgb, var(--color-background) 92%, transparent), transparent);
+  .nav-rail { --h: 2.875rem; position: relative; isolation: isolate; height: var(--h); padding: 0 0.4375rem; border-radius: 999px; background-color: theme("colors.enamel.rail"); box-shadow: 0 1px 2px rgba(56, 26, 8, 0.35), 0 12px 18px -11px rgba(74, 32, 10, 0.6); }
+  .nav-rail::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-width: 0 calc(var(--h) * 0.75); border-image: url("../assets/made/capsule-navy.webp") 0 126 fill; }
+  .nav-link {
+    display: block;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1rem;
+    color: #f0e6d6;
+    transition: background-color 320ms var(--ease-hover), box-shadow 320ms var(--ease-hover), color 320ms var(--ease-hover);
   }
+  .nav-link:hover { background-color: rgba(255, 230, 191, 0.13); box-shadow: inset 0 1px 0 rgba(255, 240, 215, 0.2); color: #fff8ec; }
+  .nav-rail .nav-link:focus-visible { outline-color: #ffe6bf; outline-offset: -1px; border-radius: 999px; }
 
-  .compare-after .compare-copy {
-    background: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 92%, transparent), transparent);
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  label:has(input[type="radio"]:checked) {
-    background: var(--color-ink);
-    color: var(--color-background);
-    box-shadow: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .hero-copy,
-  .hero-copy .line,
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
+  /* FAQ disclosure, built on <details> so it works with scripting off. */
+  .faq-item summary { cursor: pointer; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary .faq-icon { transition: transform 320ms var(--ease-hover); }
+  .faq-item[open] summary .faq-icon { transform: rotate(45deg); }
 }

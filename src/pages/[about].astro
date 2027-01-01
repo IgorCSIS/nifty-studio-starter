@@ -1,0 +1,44 @@
+---
+/** The about page. It is only built when `about` is filled in. */
+import Layout from "@layouts/Layout.astro";
+import ObjectButton from "@components/ObjectButton.astro";
+import { brand } from "../data/brand";
+import { linkFrom, picture } from "../lib/paths";
+
+export const getStaticPaths = () => (brand.about ? [{ params: { about: "about" } }] : []);
+
+const { about, business, cta, services } = brand;
+const shown = services.items[0];
+---
+
+{about && (
+  <Layout page="about" title={`About | ${business.name}`} description={about.lead}>
+    <section class="ground pb-section pt-10 lg:pb-section-lg lg:pt-16">
+      <div class="mx-auto max-w-content px-5 sm:px-8">
+        <h1 class="t-display max-w-4xl text-ink-900" data-split>{about.title}</h1>
+        <div class="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-14">
+          <div class="lg:col-span-7">
+            <p class="t-lead" data-hero-fade>{about.lead}</p>
+            <div class="mt-6 max-w-[60ch] space-y-5 text-body text-ink-700" data-hero-fade>
+              {about.body.map((text) => <p>{text}</p>)}
+            </div>
+            <div class="mt-9" data-hero-fade>
+              <ObjectButton kind={cta.button} href={linkFrom("about", "#quote")} label={cta.label} eager />
+            </div>
+          </div>
+          <aside class="card overflow-hidden lg:col-span-5" data-reveal>
+            <img src={picture(shown.estimate.picture)} alt="" class="aspect-[16/10] w-full object-cover" width="800" height="500" decoding="async" />
+            <dl class="space-y-5 p-6 sm:p-8">
+              {about.facts.map((fact) => (
+                <div>
+                  <dt class="text-small text-ink-600">{fact.label}</dt>
+                  <dd class="mt-0.5 font-semibold text-ink-900">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </Layout>
+)}

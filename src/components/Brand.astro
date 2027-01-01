@@ -1,0 +1,8 @@
+---
+/** The badge beside the name. The name is always real text. */
+import { brand } from "../data/brand";
+import badge from "@assets/made/badge.webp";
+const [large, small] = brand.business.lockup;
+---
+<img src={badge.src} alt="" width="46" height="46" />
+<span><span class="brand-name">{large}</span> <span class="brand-line">{small}</span></span>

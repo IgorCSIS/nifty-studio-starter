@@ -1,0 +1,59 @@
+---
+/**
+ * Reviews, directly under the services so words back up the pictures.
+ *
+ * While `sample` is true every card says so. Turn it off only for reviews a
+ * real customer wrote. The section is left out when reviews is null.
+ */
+import { brand } from "../data/brand";
+
+const { reviews } = brand;
+---
+
+{reviews && (
+<section id="reviews" class="ground py-section lg:py-section-lg">
+  <div class="mx-auto max-w-content px-5 sm:px-8">
+    <div class="max-w-2xl" data-reveal>
+      <h2 class="t-h2">{reviews.title}</h2>
+      <p class="mt-5 max-w-[60ch] text-body text-ink-600">
+        {reviews.note}
+      </p>
+    </div>
+
+    {/* Phones swipe through the reviews; wider screens see all of them. */}
+    <ul class="reviews mt-8" data-stagger tabindex="0" aria-label={reviews.sample ? "Sample reviews" : "Reviews"}>
+      {reviews.items.map((item, i) => (
+        <li class="card p-6 sm:p-7" data-reveal data-reveal-delay={i * 70}>
+          {reviews.sample && <p class="mb-3 text-small font-semibold text-ink-500">Sample review</p>}
+          <p class="review-body">{item.body}</p>
+          <p class="mt-6 text-small font-semibold text-ink-800">
+            {item.name}
+            <span class="font-normal text-ink-500"> · {item.city} · {item.project}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+)}
+
+<style>
+  .review-body { font-family: theme("fontFamily.display"); font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem); font-weight: 500; letter-spacing: -0.012em; line-height: 1.4; color: theme("colors.ink.900"); }
+
+  .reviews {
+    display: flex;
+    gap: 1rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 3rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .reviews::-webkit-scrollbar { display: none; }
+  .reviews > li { flex: 0 0 86%; scroll-snap-align: start; }
+
+  @media (min-width: 640px) {
+    .reviews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-inline: 0; padding: 0; overflow: visible; }
+  }
+</style>

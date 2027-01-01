@@ -1,0 +1,87 @@
+---
+/** Every service with what it includes, planning packages, and the estimator. */
+import Layout from "@layouts/Layout.astro";
+import Estimator from "@components/Estimator.astro";
+import Icon from "@components/Icon.astro";
+import QuoteForm from "@components/QuoteForm.astro";
+import { brand } from "../data/brand";
+import { picture } from "../lib/paths";
+
+const { business, services, packages } = brand;
+---
+
+<Layout
+  page="services"
+  title={`Services and prices | ${business.name}`}
+  description={`${services.items.map((s) => s.name).join(", ")} in ${business.cities.join(", ")}, with typical prices.`}
+>
+  <section id="services" class="ground pb-section pt-10 lg:pb-section-lg lg:pt-16">
+    <div class="mx-auto max-w-content px-5 sm:px-8">
+      <h1 class="t-display max-w-3xl text-ink-900" data-split>Services and prices</h1>
+      <p class="t-lead mt-5" data-hero-fade>What each job includes and what it usually costs in {business.region}.</p>
+
+      <ul class="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-2 lg:gap-7">
+        {services.items.map((service) => (
+          <li class="card flex flex-col overflow-hidden" data-reveal>
+            <img src={picture(service.estimate.picture)} alt="" class="aspect-[16/9] w-full object-cover" style="object-position:50% 55%" width="800" height="450" loading="lazy" decoding="async" />
+            <div class="flex flex-1 flex-col p-6 sm:p-8">
+              <h2 class="t-h3">{service.name}</h2>
+              <p class="mt-3 text-small text-ink-600">{service.body}</p>
+              <ul class="mt-5 space-y-2.5">
+                {service.includes.map((item) => (
+                  <li class="flex items-start gap-2.5 text-small text-ink-700">
+                    <Icon name="check" class="mt-1 h-3.5 w-3.5 shrink-0 text-ember-600" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="mt-auto pt-7">
+                {service.prices.map((p) => (
+                  <p class="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-ink-900">
+                    {p.range}{p.note && <span class="ml-2 font-sans text-small font-normal tracking-normal text-ink-600">{p.note}</span>}
+                  </p>
+                ))}
+                <a href="#estimate" class="btn btn-secondary mt-5" data-estimate-pick={service.id}>
+                  {service.button.label}
+                  <span class="btn-seat"><Icon name="arrow" class="h-4 w-4" /></span>
+                </a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {packages && (
+    <section class="band-dark py-section lg:py-section-lg">
+      <div class="mx-auto max-w-content px-5 sm:px-8">
+        <div class="max-w-2xl" data-reveal>
+          <h2 class="t-h2 text-sand-50">{packages.title}</h2>
+          <p class="t-lead mt-5 !text-sand-400">{packages.intro}</p>
+        </div>
+        <ul class="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-5" data-stagger>
+          {packages.items.map((item) => (
+            <li class="card flex flex-col p-6 lg:p-7" data-reveal>
+              <h3 class="t-h3 text-sand-50">{item.name}</h3>
+              <p class="mt-3 font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-accentDark">{item.price}</p>
+              <p class="mt-1 text-small text-sand-400">{item.timeline}</p>
+              <p class="mt-4 text-small text-sand-100">{item.body}</p>
+              <ul class="mt-5 space-y-2.5">
+                {item.includes.map((line) => (
+                  <li class="flex items-start gap-2.5 text-small text-sand-400">
+                    <Icon name="check" class="mt-1 h-3.5 w-3.5 shrink-0 text-accentDark" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <Estimator />
+  <QuoteForm />
+</Layout>

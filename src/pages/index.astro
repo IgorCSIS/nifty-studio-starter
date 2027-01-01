@@ -1,18 +1,37 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Hero from "../components/Hero.astro";
-import BeforeAfter from "../components/BeforeAfter.astro";
-import ServicesPackages from "../components/ServicesPackages.astro";
-import QuoteEstimator from "../components/QuoteEstimator.astro";
-import Testimonials from "../components/Testimonials.astro";
-import Faq from "../components/Faq.astro";
+/**
+ * Home page.
+ *
+ * Section order is deliberate and follows the questions a homeowner asks in
+ * sequence, not the order a contractor likes to talk:
+ *
+ *   Hero         what do they do, and near me
+ *   TrustStrip   can I work with them (proof while the claim is still up)
+ *   Services     do they do my kind of job, what does it look like, what does it cost
+ *   Reviews      words validate the pictures, so they sit together
+ *   Process      what happens if I raise my hand
+ *   Estimator    a live ballpark from type, finish, and size
+ *   QuoteForm    the only conversion action on the site, with the service area
+ *   Faq          catches whoever scrolled past with one question left
+ */
+import Layout from "@layouts/Layout.astro";
+import Hero from "@components/Hero.astro";
+import TrustStrip from "@components/TrustStrip.astro";
+import Services from "@components/Services.astro";
+import Reviews from "@components/Reviews.astro";
+import Process from "@components/Process.astro";
+import Estimator from "@components/Estimator.astro";
+import QuoteForm from "@components/QuoteForm.astro";
+import Faq from "@components/Faq.astro";
 ---
 
-<Layout>
+<Layout page="home">
   <Hero />
-  <BeforeAfter />
-  <ServicesPackages />
-  <QuoteEstimator />
-  <Testimonials />
+  <TrustStrip />
+  <Services />
+  <Reviews />
+  <Process />
+  <Estimator />
+  <QuoteForm />
   <Faq />
 </Layout>
