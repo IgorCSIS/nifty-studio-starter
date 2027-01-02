@@ -37,7 +37,7 @@ npm run build
 
 ## License
 
-MIT. The code is free to reuse. Ridgeview and Larkmoor are fictional demo brands.
+All rights reserved. See [LICENSE](LICENSE). Ridgeview and Larkmoor are fictional demo brands.
 
 ---
 
